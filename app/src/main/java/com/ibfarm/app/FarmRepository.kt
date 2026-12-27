@@ -16,7 +16,9 @@ data class FarmInfo(
 data class CoopInfo(
     val id: String,
     val name: String,
-    val description: String
+    val description: String,
+    val coopType: String = "",
+    val capacity: Int? = null
 )
 
 object FarmRepository {
@@ -111,12 +113,16 @@ suspend fun getCoops(farmId: String): List<CoopInfo> {
         .jsonArray
 
     return items.map { item ->
-        CoopInfo(
-            id = item.jsonObject["id"]?.jsonPrimitive?.content ?: "",
-            name = item.jsonObject["name"]?.jsonPrimitive?.content ?: "",
-            description = item.jsonObject["description"]
-                ?.jsonPrimitive?.content ?: ""
-        )
+       CoopInfo(
+    id = item.jsonObject["id"]?.jsonPrimitive?.content ?: "",
+    name = item.jsonObject["name"]?.jsonPrimitive?.content ?: "",
+    description = item.jsonObject["description"]
+        ?.jsonPrimitive?.content ?: "",
+    coopType = item.jsonObject["coop_type"]
+        ?.jsonPrimitive?.content ?: "",
+    capacity = item.jsonObject["capacity"]
+        ?.jsonPrimitive?.content?.toIntOrNull()
+)
     }
 }
 
@@ -133,25 +139,36 @@ suspend fun getArchivedCoops(farmId: String): List<CoopInfo> {
         .jsonArray
 
     return items.map { item ->
-        CoopInfo(
-            id = item.jsonObject["id"]?.jsonPrimitive?.content ?: "",
-            name = item.jsonObject["name"]?.jsonPrimitive?.content ?: "",
-            description = item.jsonObject["description"]
-                ?.jsonPrimitive?.content ?: ""
-        )
+       CoopInfo(
+    id = item.jsonObject["id"]?.jsonPrimitive?.content ?: "",
+    name = item.jsonObject["name"]?.jsonPrimitive?.content ?: "",
+    description = item.jsonObject["description"]
+        ?.jsonPrimitive?.content ?: "",
+    coopType = item.jsonObject["coop_type"]
+        ?.jsonPrimitive?.content ?: "",
+    capacity = item.jsonObject["capacity"]
+        ?.jsonPrimitive?.content?.toIntOrNull()
+)
     }
 }
 
 suspend fun createCoop(
     farmId: String,
     name: String,
-    description: String
+    description: String,
+    coopType: String = "",
+    capacity: Int? = null
 ) {
     SupabaseClient.client.postgrest["coops"].insert(
         buildJsonObject {
             put("farm_id", farmId)
             put("name", name.trim())
             put("description", description.trim())
+            put("coop_type", coopType.trim())
+
+            if (capacity != null) {
+                put("capacity", capacity)
+            }
         }
     )
 }
