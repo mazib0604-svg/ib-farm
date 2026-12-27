@@ -866,42 +866,43 @@ Row(
                                        "📊  Laporan" to 5
                          )
 
-                        shortcuts.chunked(2).forEach { pair ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                pair.forEach { item ->
-                                   Card(
-    modifier = Modifier
-        .weight(1f)
-        .height(90.dp),
-    onClick = {
-        selectedTab = item.second
-        showCoopScreen = item.second == 1
-    },
-    colors = CardDefaults.cardColors(
-        containerColor = colors.surface
-    ),
-    shape = RoundedCornerShape(16.dp)
-) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(14.dp),
-        contentAlignment = Alignment.CenterStart
+                       shortcuts.chunked(2).forEach { pair ->
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(
-            item.first,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-            color = colors.onSurface
-        )
+        pair.forEach { item ->
+            Card(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(90.dp),
+                onClick = {
+                    selectedTab = item.second
+                    showCoopScreen = item.second == 1
+                },
+                colors = CardDefaults.cardColors(
+                    containerColor = colors.surface
+                ),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(14.dp),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    Text(
+                        item.first,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                        color = colors.onSurface
+                    )
+                }
+            }
+        }
     }
-}
-                            Spacer(modifier = Modifier.height(12.dp))
-                        }
-                    }
 
+    Spacer(modifier = Modifier.height(12.dp))
+}
                     else -> {
                         Text(
                             menu[selectedTab],
