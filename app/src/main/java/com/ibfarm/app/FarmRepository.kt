@@ -79,8 +79,25 @@ object FarmRepository {
 
         return farms
     }
-
-   
+suspend fun updateFarmName(
+    farmId: String,
+    newName: String
+) {
+    SupabaseClient.client.postgrest["farms"].update({
+        set("name", newName.trim())
+    }) {
+        filter {
+            eq("id", farmId)
+        }
+    }
+}
+suspend fun deleteFarm(farmId: String) {
+    SupabaseClient.client.postgrest["farms"].delete {
+        filter {
+            eq("id", farmId)
+        }
+    }
+}
 suspend fun getCoops(farmId: String): List<CoopInfo> {
     val result = SupabaseClient.client.postgrest["coops"].select {
         filter {
@@ -102,6 +119,7 @@ suspend fun getCoops(farmId: String): List<CoopInfo> {
         )
     }
 }
+
 suspend fun getArchivedCoops(farmId: String): List<CoopInfo> {
     val result = SupabaseClient.client.postgrest["coops"].select {
         filter {
