@@ -25,6 +25,9 @@ fun CoopScreen(
     var showForm by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
+    var coopType by remember { mutableStateOf("") }
+    var capacity by remember { mutableStateOf("") }
+    var expandedType by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     var selectedCoop by remember { mutableStateOf<CoopInfo?>(null) }
     var archiving by remember { mutableStateOf(false) }
@@ -75,9 +78,12 @@ fun CoopScreen(
 
         Button(
             onClick = {
-                name = ""
-                description = ""
-                showForm = true
+              name = ""
+description = ""
+coopType = ""
+capacity = ""
+expandedType = false
+showForm = true
             },
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -132,6 +138,13 @@ fun CoopScreen(
                                 coop.name,
                                 style = MaterialTheme.typography.titleMedium
                             )
+                            if (coop.coopType.isNotBlank()) {
+    Text("Jenis: ${coop.coopType}")
+}
+
+if (coop.capacity != null) {
+    Text("Kapasitas: ${coop.capacity} ekor")
+}
 
                             if (coop.description.isNotBlank()) {
                                 Spacer(modifier = Modifier.height(6.dp))
@@ -168,48 +181,127 @@ fun CoopScreen(
             text = {
                 Column {
                     OutlinedTextField(
-                        value = name,
-                        onValueChange = { name = it },
-                        label = { Text("Nama Kandang") },
-                        singleLine = true
-                    )
+    value = name,
+    onValueChange = { name = it },
+    label = { Text("Nama Kandang") },
+    singleLine = true,
+    modifier = Modifier.fillMaxWidth()
+)
 
-                    Spacer(modifier = Modifier.height(10.dp))
+Spacer(modifier = Modifier.height(10.dp))
 
-                    OutlinedTextField(
-                        value = description,
-                        onValueChange = { description = it },
-                        label = { Text("Keterangan") }
-                    )
+Box(modifier = Modifier.fillMaxWidth()) {
+    OutlinedTextField(
+        value = coopType,
+        onValueChange = {},
+        readOnly = true,
+        label = { Text("Jenis Kandang") },
+        placeholder = { Text("Pilih jenis kandang") },
+        trailingIcon = {
+            TextButton(
+                onClick = {
+                    expandedType = !expandedType
+                }
+            ) {
+                Text("▼")
+            }
+        },
+        modifier = Modifier.fillMaxWidth()
+    )
+
+    DropdownMenu(
+        expanded = expandedType,
+        onDismissRequest = {
+            expandedType = false
+        }
+    ) {
+        listOf(
+            "Indukan",
+            "Pembesaran",
+            "DOC",
+            "Pejantan"
+        ).forEach { type ->
+            DropdownMenuItem(
+                text = { Text(type) },
+                onClick = {
+                    coopType = type
+                    expandedType = false
+                }
+            )
+        }
+    }
+}
+
+Spacer(modifier = Modifier.height(10.dp))
+
+OutlinedTextField(
+    value = capacity,
+    onValueChange = { newValue ->
+        if (newValue.all { it.isDigit() }) {
+            capacity = newValue
+        }
+    },
+    label = { Text("Kapasitas Kandang (ekor)") },
+    placeholder = { Text("Contoh: 100") },
+    singleLine = true,
+    modifier = Modifier.fillMaxWidth()
+)
+
+Spacer(modifier = Modifier.height(10.dp))
+
+OutlinedTextField(
+    value = description,
+    onValueChange = { description = it },
+    label = { Text("Keterangan") },
+    modifier = Modifier.fillMaxWidth()
+)
                 }
             },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        if (name.isBlank()) {
-                            message = "Nama kandang wajib diisi."
-                        } else {
-                            scope.launch {
-                                try {
-                                    withContext(Dispatchers.IO) {
-                                        FarmRepository.createCoop(
-                                            farmId = farmId,
-                                            name = name,
-                                            description = description
-                                        )
-                                    }
+           confirmButton = {
+    Button(
+        onClick = {
+            when {
+                name.isBlank() -> {
+                    message = "Nama kandang wajib diisi."
+                }
 
-                                    showForm = false
-                                    loadCoops()
-                                } catch (e: Exception) {
-                                    message = "Gagal menyimpan kandang: ${e.message}"
-                                }
+                coopType.isBlank() -> {
+                    message = "Jenis kandang wajib dipilih."
+                }
+
+                capacity.isNotBlank() &&
+                    (capacity.toIntOrNull() == null ||
+                     capacity.toIntOrNull()!! <= 0) -> {
+                    message = "Kapasitas harus lebih dari 0."
+                }
+
+                else -> {
+                    scope.launch {
+                        try {
+                            withContext(Dispatchers.IO) {
+                                FarmRepository.createCoop(
+                                    farmId = farmId,
+                                    name = name,
+                                    description = description,
+                                    coopType = coopType,
+                                    capacity = capacity.toIntOrNull()
+                                )
                             }
+
+                            showForm = false
+                            loadCoops()
+
+                        } catch (e: Exception) {
+                            message = "Gagal menyimpan kandang: ${e.message}"
                         }
                     }
-                ) {
-                    Text("SIMPAN")
                 }
+            }
+        }
+    ) {
+        Text("SIMPAN")
+    }
+}
             },
             dismissButton = {
                 TextButton(
@@ -364,10 +456,18 @@ fun ArchivedCoopScreen(
                         Column(
                             modifier = Modifier.padding(16.dp)
                         ) {
-                            Text(
-                                coop.name,
-                                style = MaterialTheme.typography.titleMedium
-                            )
+                           Text(
+    coop.name,
+    style = MaterialTheme.typography.titleMedium
+)
+
+if (coop.coopType.isNotBlank()) {
+    Text("Jenis: ${coop.coopType}")
+}
+
+if (coop.capacity != null) {
+    Text("Kapasitas: ${coop.capacity} ekor")
+}
 
                             if (coop.description.isNotBlank()) {
                                 Text(coop.description)
