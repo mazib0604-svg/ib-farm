@@ -876,7 +876,10 @@ Row(
                                         modifier = Modifier
                                             .weight(1f)
                                             .height(90.dp),
-                                        onClick = { selectedTab = item.second },
+                                       onClick = {
+                                            selectedTab = item.second
+                                            showCoopScreen = item.second == 1
+                                        }
                                         colors = CardDefaults.cardColors(
                                             containerColor = colors.surface
                                         ),
