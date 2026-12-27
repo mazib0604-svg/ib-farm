@@ -903,6 +903,7 @@ Row(
 
     Spacer(modifier = Modifier.height(12.dp))
 }
+                    }   
                     else -> {
                         Text(
                             menu[selectedTab],
