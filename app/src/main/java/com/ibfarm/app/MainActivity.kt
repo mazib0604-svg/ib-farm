@@ -606,13 +606,16 @@ fun WelcomeScreen(
     }
 }
     if (showCoopScreen) {
-    CoopScreen(
-        farmId = farmId,
-        onBack = {
-    showCoopScreen = false
-    selectedTab = 0
-}
-    )
+  CoopScreen(
+    farmId = farmId,
+    onBack = {
+        showCoopScreen = false
+        selectedTab = 0
+    },
+    onOpenArchive = {
+        // Sementara dikosongkan
+    }
+)
     return
 }
 
