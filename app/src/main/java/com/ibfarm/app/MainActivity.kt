@@ -599,9 +599,11 @@ fun WelcomeScreen(
    BackHandler {
     if (showArchivedCoopScreen) {
         showArchivedCoopScreen = false
-    } else if (showCoopScreen) {
-        showCoopScreen = false
-   } else if (tabHistory.isNotEmpty()) {
+  } else if (showCoopScreen) {
+    showCoopScreen = false
+    selectedTab = 0
+    tabHistory.clear()
+}else if (tabHistory.isNotEmpty()) {
     selectedTab = tabHistory.removeAt(tabHistory.lastIndex)
 
     if (selectedTab == 1) {
