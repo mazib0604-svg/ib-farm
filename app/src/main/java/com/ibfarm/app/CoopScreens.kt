@@ -17,7 +17,8 @@ import kotlinx.coroutines.withContext
 @Composable
 fun CoopScreen(
     farmId: String,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onOpenArchive: () -> Unit
 ) {
     var coops by remember { mutableStateOf<List<CoopInfo>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
@@ -84,8 +85,8 @@ fun CoopScreen(
         }
         OutlinedButton(
     onClick = {
-        // Nanti kita hubungkan ke halaman arsip
-    },
+    onOpenArchive()
+},
     modifier = Modifier.fillMaxWidth()
 ) {
     Text("ARSIP KANDANG")
