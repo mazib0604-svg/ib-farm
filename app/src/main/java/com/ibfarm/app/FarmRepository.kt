@@ -172,6 +172,24 @@ suspend fun createCoop(
         }
     )
 }
+suspend fun updateCoop(
+    coopId: String,
+    name: String,
+    description: String,
+    coopType: String,
+    capacity: Int?
+) {
+    SupabaseClient.client.postgrest["coops"].update({
+        set("name", name.trim())
+        set("description", description.trim())
+        set("coop_type", coopType.trim())
+        set("capacity", capacity)
+    }) {
+        filter {
+            eq("id", coopId)
+        }
+    }
+}
 suspend fun archiveCoop(coopId: String) {
     SupabaseClient.client.postgrest["coops"].update({
         set("is_archived", true)
