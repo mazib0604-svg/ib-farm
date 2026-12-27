@@ -570,7 +570,6 @@ fun ResetPasswordScreen(onSuccess: () -> Unit) {
     }
 }
 
-
 @Composable
 fun WelcomeScreen(
     farmId: String,
@@ -583,10 +582,13 @@ fun WelcomeScreen(
     val tabHistory = remember { mutableStateListOf<Int>() }
     var darkMode by remember { mutableStateOf(false) }
     var showCoopScreen by remember { mutableStateOf(false) }
+    var showArchivedCoopScreen by remember { mutableStateOf(false) }
     var lastBackPressed by remember { mutableLongStateOf(0L) }
     val context = LocalContext.current
-    BackHandler {
-    if (showCoopScreen) {
+   BackHandler {
+    if (showArchivedCoopScreen) {
+        showArchivedCoopScreen = false
+    } else if (showCoopScreen) {
         showCoopScreen = false
     } else if (tabHistory.isNotEmpty()) {
         selectedTab = tabHistory.removeAt(tabHistory.lastIndex)
@@ -605,6 +607,15 @@ fun WelcomeScreen(
         }
     }
 }
+   if (showArchivedCoopScreen) {
+    ArchivedCoopScreen(
+        farmId = farmId,
+        onBack = {
+            showArchivedCoopScreen = false
+        }
+    )
+    return
+}
     if (showCoopScreen) {
   CoopScreen(
     farmId = farmId,
@@ -612,9 +623,9 @@ fun WelcomeScreen(
         showCoopScreen = false
         selectedTab = 0
     },
-    onOpenArchive = {
-        // Sementara dikosongkan
-    }
+   onOpenArchive = {
+    showArchivedCoopScreen = true
+}
 )
     return
 }
