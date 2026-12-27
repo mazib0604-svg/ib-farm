@@ -138,16 +138,27 @@ fun IBFarmAuth(
             }
         }
     } else if (selectedFarmId == null) {
-        FarmListScreen(
-            farms = farms,
-            onFarmSelected = { farmId ->
-                selectedFarmId = farmId
-            },
-            onAddFarm = {
-                showCreateFarm = true
+    FarmListScreen(
+        farms = farms,
+        onFarmSelected = { farmId ->
+            selectedFarmId = farmId
+        },
+        onAddFarm = {
+            showCreateFarm = true
+        },
+        onFarmsChanged = {
+            scope.launch {
+                try {
+                    farms = withContext(Dispatchers.IO) {
+                        FarmRepository.getMyFarms()
+                    }
+                } catch (e: Exception) {
+                    // Daftar lama tetap dipertahankan jika gagal memuat.
+                }
             }
-        )
-    } else {
+        }
+    )
+} else {
         val selectedFarm = farms.firstOrNull {
             it.id == selectedFarmId
         }
