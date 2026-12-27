@@ -1,6 +1,8 @@
 
 package com.ibfarm.app
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -106,15 +108,27 @@ fun CreateFarmScreen(
     }
 }
 
+
 @Composable
 fun FarmListScreen(
     farms: List<FarmInfo>,
     onFarmSelected: (String) -> Unit,
-    onAddFarm: () -> Unit
+    onAddFarm: () -> Unit,
+    onFarmsChanged: () -> Unit
 ) {
+    var editingFarm by remember { mutableStateOf<FarmInfo?>(null) }
+    var deletingFarm by remember { mutableStateOf<FarmInfo?>(null) }
+    var newFarmName by remember { mutableStateOf("") }
+    var confirmationName by remember { mutableStateOf("") }
+    var loading by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf("") }
+
+    val scope = rememberCoroutineScope()
+
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(24.dp)
     ) {
         Text(
@@ -135,6 +149,14 @@ fun FarmListScreen(
         Text("Pilih peternakan yang ingin Anda kelola.")
 
         Spacer(modifier = Modifier.height(20.dp))
+
+        if (message.isNotBlank()) {
+            Text(
+                text = message,
+                color = MaterialTheme.colorScheme.error
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+        }
 
         farms.forEach { farm ->
             Card(
@@ -157,9 +179,42 @@ fun FarmListScreen(
                         onClick = {
                             onFarmSelected(farm.id)
                         },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = !loading
                     ) {
                         Text("PILIH PETERNAKAN")
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                editingFarm = farm
+                                newFarmName = farm.name
+                                message = ""
+                            },
+                            modifier = Modifier.weight(1f),
+                            enabled = !loading
+                        ) {
+                            Text("EDIT")
+                        }
+
+                        OutlinedButton(
+                            onClick = {
+                                deletingFarm = farm
+                                confirmationName = ""
+                                message = ""
+                            },
+                            modifier = Modifier.weight(1f),
+                            enabled = !loading,
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = MaterialTheme.colorScheme.error
+                            )
+                        ) {
+                            Text("HAPUS")
+                        }
                     }
                 }
             }
@@ -171,9 +226,141 @@ fun FarmListScreen(
             onClick = onAddFarm,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(52.dp)
+                .height(52.dp),
+            enabled = !loading
         ) {
             Text("+ TAMBAH PETERNAKAN")
         }
+    }
+
+    editingFarm?.let { farm ->
+        AlertDialog(
+            onDismissRequest = {
+                if (!loading) editingFarm = null
+            },
+            title = {
+                Text("Edit Nama Peternakan")
+            },
+            text = {
+                OutlinedTextField(
+                    value = newFarmName,
+                    onValueChange = { newFarmName = it },
+                    label = { Text("Nama Peternakan") },
+                    singleLine = true
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !loading && newFarmName.isNotBlank(),
+                    onClick = {
+                        scope.launch {
+                            loading = true
+                            message = ""
+
+                            try {
+                                withContext(Dispatchers.IO) {
+                                    FarmRepository.updateFarmName(
+                                        farm.id,
+                                        newFarmName
+                                    )
+                                }
+
+                                editingFarm = null
+                                onFarmsChanged()
+
+                            } catch (e: Exception) {
+                                message = e.message
+                                    ?: "Gagal mengubah nama peternakan."
+                            } finally {
+                                loading = false
+                            }
+                        }
+                    }
+                ) {
+                    Text(if (loading) "Menyimpan..." else "SIMPAN")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { editingFarm = null },
+                    enabled = !loading
+                ) {
+                    Text("BATAL")
+                }
+            }
+        )
+    }
+
+    deletingFarm?.let { farm ->
+        AlertDialog(
+            onDismissRequest = {
+                if (!loading) deletingFarm = null
+            },
+            title = {
+                Text("Hapus Peternakan?")
+            },
+            text = {
+                Column {
+                    Text(
+                        "Peternakan \"${farm.name}\" akan dihapus permanen."
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        "Seluruh data terkait, termasuk kandang, indukan, DOC, penjualan, dan data keuangan, juga akan terhapus. Tindakan ini tidak bisa dibatalkan."
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    OutlinedTextField(
+                        value = confirmationName,
+                        onValueChange = { confirmationName = it },
+                        label = { Text("Ketik nama peternakan untuk konfirmasi") },
+                        singleLine = true
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !loading &&
+                        confirmationName.trim() == farm.name,
+                    onClick = {
+                        scope.launch {
+                            loading = true
+                            message = ""
+
+                            try {
+                                withContext(Dispatchers.IO) {
+                                    FarmRepository.deleteFarm(farm.id)
+                                }
+
+                                deletingFarm = null
+                                onFarmsChanged()
+
+                            } catch (e: Exception) {
+                                message = e.message
+                                    ?: "Gagal menghapus peternakan."
+                            } finally {
+                                loading = false
+                            }
+                        }
+                    },
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error
+                    )
+                ) {
+                    Text(if (loading) "Menghapus..." else "HAPUS PERMANEN")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { deletingFarm = null },
+                    enabled = !loading
+                ) {
+                    Text("BATAL")
+                }
+            }
+        )
     }
 }
