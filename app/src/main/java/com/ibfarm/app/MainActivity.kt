@@ -601,9 +601,13 @@ fun WelcomeScreen(
         showArchivedCoopScreen = false
     } else if (showCoopScreen) {
         showCoopScreen = false
-    } else if (tabHistory.isNotEmpty()) {
-        selectedTab = tabHistory.removeAt(tabHistory.lastIndex)
-    } else {
+   } else if (tabHistory.isNotEmpty()) {
+    selectedTab = tabHistory.removeAt(tabHistory.lastIndex)
+
+    if (selectedTab == 1) {
+        showCoopScreen = true
+    }
+}else {
         val currentTime = System.currentTimeMillis()
 
         if (currentTime - lastBackPressed < 2000) {
