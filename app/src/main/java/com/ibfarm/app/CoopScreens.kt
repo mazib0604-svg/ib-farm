@@ -82,6 +82,14 @@ fun CoopScreen(
         ) {
             Text("+ TAMBAH KANDANG")
         }
+        OutlinedButton(
+    onClick = {
+        // Nanti kita hubungkan ke halaman arsip
+    },
+    modifier = Modifier.fillMaxWidth()
+) {
+    Text("ARSIP KANDANG")
+}
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -270,5 +278,93 @@ fun CoopScreen(
                 }
             }
         )
+    }
+}
+@Composable
+fun ArchivedCoopScreen(
+    farmId: String,
+    onBack: () -> Unit
+) {
+    var archivedCoops by remember {
+        mutableStateOf<List<CoopInfo>>(emptyList())
+    }
+    var loading by remember { mutableStateOf(true) }
+    var message by remember { mutableStateOf("") }
+
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(farmId) {
+        scope.launch {
+            try {
+                archivedCoops = withContext(Dispatchers.IO) {
+                    FarmRepository.getArchivedCoops(farmId)
+                }
+            } catch (e: Exception) {
+                message = "Gagal memuat arsip: ${e.message}"
+            } finally {
+                loading = false
+            }
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(20.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TextButton(onClick = onBack) {
+                Text("← Kembali")
+            }
+
+            Text(
+                "ARSIP KANDANG",
+                style = MaterialTheme.typography.titleLarge
+            )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        if (message.isNotBlank()) {
+            Text(message, color = MaterialTheme.colorScheme.error)
+        }
+
+        if (loading) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
+        } else if (archivedCoops.isEmpty()) {
+            Text("Belum ada kandang yang diarsipkan.")
+        } else {
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(archivedCoops) { coop ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp)
+                        ) {
+                            Text(
+                                coop.name,
+                                style = MaterialTheme.typography.titleMedium
+                            )
+
+                            if (coop.description.isNotBlank()) {
+                                Text(coop.description)
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
