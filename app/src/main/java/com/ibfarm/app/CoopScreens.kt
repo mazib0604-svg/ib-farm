@@ -30,6 +30,7 @@ fun CoopScreen(
     var expandedType by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     var selectedCoop by remember { mutableStateOf<CoopInfo?>(null) }
+    var editingCoop by remember { mutableStateOf<CoopInfo?>(null) }
     var archiving by remember { mutableStateOf(false) }
 
     val scope = rememberCoroutineScope()
@@ -78,12 +79,13 @@ fun CoopScreen(
 
         Button(
             onClick = {
-              name = ""
-description = ""
-coopType = ""
-capacity = ""
-expandedType = false
-showForm = true
+            editingCoop = null
+            name = ""
+            description = ""
+            coopType = ""
+            capacity = ""
+            expandedType = false
+            showForm = true
             },
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -152,16 +154,35 @@ if (coop.capacity != null) {
                             }
                             Spacer(modifier = Modifier.height(10.dp))
 
-                            TextButton(
-                                onClick = {
-                                    selectedCoop = coop
-                                },
-                            colors = ButtonDefaults.textButtonColors(
-                                contentColor = MaterialTheme.colorScheme.error
-                            )
-                        ) {
-                            Text("ARSIPKAN KANDANG")
-                            }
+                           Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween
+) {
+    TextButton(
+        onClick = {
+            editingCoop = coop
+            name = coop.name
+            description = coop.description
+            coopType = coop.coopType
+            capacity = coop.capacity?.toString() ?: ""
+            expandedType = false
+            showForm = true
+        }
+    ) {
+        Text("EDIT")
+    }
+
+    TextButton(
+        onClick = {
+            selectedCoop = coop
+        },
+        colors = ButtonDefaults.textButtonColors(
+            contentColor = MaterialTheme.colorScheme.error
+        )
+    ) {
+        Text("ARSIPKAN KANDANG")
+    }
+}
                         }
                     }
                 }
@@ -169,15 +190,18 @@ if (coop.capacity != null) {
         }
     }
 
-  
     if (showForm) {
         AlertDialog(
-            onDismissRequest = {
-                showForm = false
-            },
-            title = {
-                Text("Tambah Kandang")
-            },
+           onDismissRequest = {
+    showForm = false
+    editingCoop = null
+},
+           title = {
+    Text(
+        if (editingCoop != null) "Edit Kandang"
+        else "Tambah Kandang"
+    )
+},
             text = {
                 Column {
                     OutlinedTextField(
@@ -275,38 +299,55 @@ OutlinedTextField(
                     message = "Kapasitas harus lebih dari 0."
                 }
 
-                else -> {
-                    scope.launch {
-                        try {
-                            withContext(Dispatchers.IO) {
-                                FarmRepository.createCoop(
-                                    farmId = farmId,
-                                    name = name,
-                                    description = description,
-                                    coopType = coopType,
-                                    capacity = capacity.toIntOrNull()
-                                )
-                            }
+              else -> {
+    scope.launch {
+        try {
+            withContext(Dispatchers.IO) {
+                val coop = editingCoop
 
-                            showForm = false
-                            loadCoops()
-
-                        } catch (e: Exception) {
-                            message = "Gagal menyimpan kandang: ${e.message}"
-                        }
-                    }
+                if (coop != null) {
+                    FarmRepository.updateCoop(
+                        coopId = coop.id,
+                        name = name,
+                        description = description,
+                        coopType = coopType,
+                        capacity = capacity.toIntOrNull()
+                    )
+                } else {
+                    FarmRepository.createCoop(
+                        farmId = farmId,
+                        name = name,
+                        description = description,
+                        coopType = coopType,
+                        capacity = capacity.toIntOrNull()
+                    )
                 }
+            }
+
+            showForm = false
+            editingCoop = null
+            loadCoops()
+
+        } catch (e: Exception) {
+            message = "Gagal menyimpan kandang: ${e.message}"
+        }
+    }
+}
             }
         }
     ) {
-        Text("SIMPAN")
+        Text(
+    if (editingCoop != null) "SIMPAN PERUBAHAN"
+    else "SIMPAN"
+)
     }
             },
             dismissButton = {
                 TextButton(
                     onClick = {
-                        showForm = false
-                    }
+    showForm = false
+    editingCoop = null
+}
                 ) {
                     Text("BATAL")
                 }
