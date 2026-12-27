@@ -872,35 +872,32 @@ Row(
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
                                 pair.forEach { item ->
-                                    Card(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .height(90.dp),
-                                       onClick = {
-                                            selectedTab = item.second
-                                            showCoopScreen = item.second == 1
-                                        }
-                                        colors = CardDefaults.cardColors(
-                                            containerColor = colors.surface
-                                        ),
-                                        shape = RoundedCornerShape(16.dp)
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxSize()
-                                                .padding(14.dp),
-                                            contentAlignment = Alignment.CenterStart
-                                        ) {
-                                            Text(
-                                                item.first,
-                                                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                                                color = colors.onSurface
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-
+                                   Card(
+    modifier = Modifier
+        .weight(1f)
+        .height(90.dp),
+    onClick = {
+        selectedTab = item.second
+        showCoopScreen = item.second == 1
+    },
+    colors = CardDefaults.cardColors(
+        containerColor = colors.surface
+    ),
+    shape = RoundedCornerShape(16.dp)
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(14.dp),
+        contentAlignment = Alignment.CenterStart
+    ) {
+        Text(
+            item.first,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+            color = colors.onSurface
+        )
+    }
+}
                             Spacer(modifier = Modifier.height(12.dp))
                         }
                     }
