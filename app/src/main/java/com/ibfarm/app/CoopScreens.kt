@@ -290,7 +290,10 @@ fun ArchivedCoopScreen(
     }
     var loading by remember { mutableStateOf(true) }
     var message by remember { mutableStateOf("") }
-
+    var selectedCoop by remember {
+    mutableStateOf<CoopInfo?>(null)
+}
+var deleting by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(farmId) {
@@ -305,6 +308,67 @@ fun ArchivedCoopScreen(
                 loading = false
             }
         }
+        if (selectedCoop != null) {
+    AlertDialog(
+        onDismissRequest = {
+            if (!deleting) {
+                selectedCoop = null
+            }
+        },
+        title = {
+            Text("Hapus Kandang Permanen?")
+        },
+        text = {
+            Text(
+                "Kandang ${selectedCoop?.name} akan dihapus permanen. Tindakan ini tidak dapat dibatalkan."
+            )
+        },
+        confirmButton = {
+            Button(
+                enabled = !deleting,
+                onClick = {
+                    val coop = selectedCoop ?: return@Button
+
+                    scope.launch {
+                        deleting = true
+
+                        try {
+                            withContext(Dispatchers.IO) {
+                                FarmRepository.deleteArchivedCoop(coop.id)
+                            }
+
+                            archivedCoops = withContext(Dispatchers.IO) {
+                                FarmRepository.getArchivedCoops(farmId)
+                            }
+
+                            selectedCoop = null
+                            message = "Permintaan penghapusan selesai."
+                        } catch (e: Exception) {
+                            message = "Gagal menghapus kandang. Mungkin masih ada data yang terkait: ${e.message}"
+                        } finally {
+                            deleting = false
+                        }
+                    }
+                },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error
+                )
+            ) {
+                Text(if (deleting) "MENGHAPUS..." else "HAPUS PERMANEN")
+            }
+        },
+        dismissButton = {
+            TextButton(
+                enabled = !deleting,
+                onClick = {
+                    selectedCoop = null
+                }
+            ) {
+                Text("BATAL")
+            }
+        }
+    )
+}
     }
 
     Column(
@@ -361,6 +425,42 @@ fun ArchivedCoopScreen(
                             if (coop.description.isNotBlank()) {
                                 Text(coop.description)
                             }
+                            Spacer(modifier = Modifier.height(10.dp))
+
+Button(
+    onClick = {
+        scope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    FarmRepository.restoreCoop(coop.id)
+                }
+
+                archivedCoops = withContext(Dispatchers.IO) {
+                    FarmRepository.getArchivedCoops(farmId)
+                }
+                message = "Kandang berhasil dipulihkan."
+            } catch (e: Exception) {
+                message = "Gagal memulihkan kandang: ${e.message}"
+            }
+        }
+    },
+    modifier = Modifier.fillMaxWidth()
+) {
+    Text("PULIHKAN KANDANG")
+}
+Spacer(modifier = Modifier.height(8.dp))
+
+OutlinedButton(
+    onClick = {
+        selectedCoop = coop
+    },
+    modifier = Modifier.fillMaxWidth(),
+    colors = ButtonDefaults.outlinedButtonColors(
+        contentColor = MaterialTheme.colorScheme.error
+    )
+) {
+    Text("HAPUS PERMANEN")
+}
                         }
                     }
                 }
