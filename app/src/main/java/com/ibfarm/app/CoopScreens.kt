@@ -301,7 +301,6 @@ OutlinedTextField(
     ) {
         Text("SIMPAN")
     }
-}
             },
             dismissButton = {
                 TextButton(
