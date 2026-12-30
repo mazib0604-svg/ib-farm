@@ -597,19 +597,22 @@ fun WelcomeScreen(
     var lastBackPressed by remember { mutableLongStateOf(0L) }
     val context = LocalContext.current
    BackHandler {
-    if (showArchivedCoopScreen) {
+    if (showBreederScreen) {
+        showBreederScreen = false
+        selectedTab = 0
+    } else if (showArchivedCoopScreen) {
         showArchivedCoopScreen = false
-  } else if (showCoopScreen) {
-    showCoopScreen = false
-    selectedTab = 0
-    tabHistory.clear()
-}else if (tabHistory.isNotEmpty()) {
-    selectedTab = tabHistory.removeAt(tabHistory.lastIndex)
+    } else if (showCoopScreen) {
+        showCoopScreen = false
+        selectedTab = 0
+        tabHistory.clear()
+    } else if (tabHistory.isNotEmpty()) {
+        selectedTab = tabHistory.removeAt(tabHistory.lastIndex)
 
-    if (selectedTab == 1) {
-        showCoopScreen = true
-    }
-}else {
+        if (selectedTab == 1) {
+            showCoopScreen = true
+        }
+    } else {
         val currentTime = System.currentTimeMillis()
 
         if (currentTime - lastBackPressed < 2000) {
@@ -623,12 +626,22 @@ fun WelcomeScreen(
             ).show()
         }
     }
-}
+   }
    if (showArchivedCoopScreen) {
     ArchivedCoopScreen(
         farmId = farmId,
         onBack = {
             showArchivedCoopScreen = false
+        }
+    )
+    return
+}
+   if (showBreederScreen) {
+    BreederScreen(
+        farmId = farmId,
+        onBack = {
+            showBreederScreen = false
+            selectedTab = 0
         }
     )
     return
@@ -685,11 +698,8 @@ val emojis = listOf("⌂", "🏠", "🐔", "🥚", "🐣", "▤")
 
                         selectedTab = index
 
-                            if (index == 1) {
-                                showCoopScreen = true
-                                } else {
-                                showCoopScreen = false
-                                }
+                            showCoopScreen = index == 1
+                            showBreederScreen = index == 2
                             },
                             icon = { Text(emojis[index]) },
                             label = { Text(title) }
@@ -883,9 +893,10 @@ Row(
                     .weight(1f)
                     .height(90.dp),
                 onClick = {
-                    selectedTab = item.second
-                    showCoopScreen = item.second == 1
-                },
+    selectedTab = item.second
+    showCoopScreen = item.second == 1
+    showBreederScreen = item.second == 2
+},
                 colors = CardDefaults.cardColors(
                     containerColor = colors.surface
                 ),
