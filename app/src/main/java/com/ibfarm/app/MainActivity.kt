@@ -593,6 +593,7 @@ fun WelcomeScreen(
     val tabHistory = remember { mutableStateListOf<Int>() }
     var darkMode by remember { mutableStateOf(false) }
     var showCoopScreen by remember { mutableStateOf(false) }
+    var showBreederScreen by remember { mutableStateOf(false) }
     var showArchivedCoopScreen by remember { mutableStateOf(false) }
     var lastBackPressed by remember { mutableLongStateOf(0L) }
     val context = LocalContext.current
