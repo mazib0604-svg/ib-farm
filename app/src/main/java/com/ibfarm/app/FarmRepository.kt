@@ -20,6 +20,19 @@ data class CoopInfo(
     val coopType: String = "",
     val capacity: Int? = null
 )
+data class BreederInfo(
+    val id: String,
+    val farmId: String,
+    val coopId: String?,
+    val code: String,
+    val name: String,
+    val breed: String,
+    val sex: String,
+    val hatchDate: String?,
+    val entryDate: String,
+    val status: String,
+    val notes: String
+)
 
 object FarmRepository {
 
@@ -99,6 +112,66 @@ suspend fun deleteFarm(farmId: String) {
             eq("id", farmId)
         }
     }
+}
+suspend fun getBreeders(farmId: String): List<BreederInfo> {
+    val result = SupabaseClient.client.postgrest["breeders"].select {
+        filter {
+            eq("farm_id", farmId)
+            eq("status", "aktif")
+        }
+    }
+
+    val items = kotlinx.serialization.json.Json
+        .parseToJsonElement(result.data)
+        .jsonArray
+
+    return items.map { item ->
+        BreederInfo(
+            id = item.jsonObject["id"]?.jsonPrimitive?.content ?: "",
+            farmId = item.jsonObject["farm_id"]?.jsonPrimitive?.content ?: "",
+            coopId = item.jsonObject["coop_id"]?.jsonPrimitive?.content,
+            code = item.jsonObject["code"]?.jsonPrimitive?.content ?: "",
+            name = item.jsonObject["name"]?.jsonPrimitive?.content ?: "",
+            breed = item.jsonObject["breed"]?.jsonPrimitive?.content ?: "",
+            sex = item.jsonObject["sex"]?.jsonPrimitive?.content ?: "",
+            hatchDate = item.jsonObject["hatch_date"]?.jsonPrimitive?.content,
+            entryDate = item.jsonObject["entry_date"]?.jsonPrimitive?.content ?: "",
+            status = item.jsonObject["status"]?.jsonPrimitive?.content ?: "",
+            notes = item.jsonObject["notes"]?.jsonPrimitive?.content ?: ""
+        )
+    }
+}
+suspend fun createBreeder(
+    farmId: String,
+    coopId: String?,
+    name: String,
+    breed: String,
+    sex: String,
+    hatchDate: String?,
+    entryDate: String,
+    notes: String
+) {
+    SupabaseClient.client.postgrest["breeders"].insert(
+        buildJsonObject {
+            put("farm_id", farmId)
+
+            if (coopId != null) {
+                put("coop_id", coopId)
+            }
+
+            put("name", name.trim())
+            put("breed", breed.trim())
+            put("sex", sex.lowercase())
+            put("entry_date", entryDate)
+
+            if (hatchDate != null) {
+                put("hatch_date", hatchDate)
+            }
+
+            put("notes", notes.trim())
+            put("status", "aktif")
+        }
+    )
 }
 suspend fun getCoops(farmId: String): List<CoopInfo> {
     val result = SupabaseClient.client.postgrest["coops"].select {
